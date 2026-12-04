@@ -1,0 +1,169 @@
+{
+  "model_version": "indian-crore-eligibility-v1",
+  "selected_model": "RandomForest",
+  "engine_name": "Indian High-Ticket & Crore Asset Eligibility Engine",
+  "training_rows": 3415,
+  "test_rows": 854,
+  "positive_rate_train": 0.3777,
+  "encoded_feature_count": 20,
+  "review_threshold": 0.32,
+  "explanation_scale": "probability",
+  "shap_verification": {
+    "scale": "probability",
+    "base_value": 0.5,
+    "score": 0.054193,
+    "reconciliation_error": 0.0
+  },
+  "test_metrics": {
+    "threshold": 0.32,
+    "accuracy": 0.9988,
+    "precision": 0.9969,
+    "recall": 1.0,
+    "f1": 0.9985,
+    "roc_auc": 1.0,
+    "pr_auc": 1.0,
+    "brier_score": 0.0068,
+    "confusion_matrix": {
+      "tn": 530,
+      "fp": 1,
+      "fn": 0,
+      "tp": 323
+    }
+  },
+  "cv_metrics": {
+    "threshold": 0.32,
+    "accuracy": 0.9974,
+    "precision": 0.9961,
+    "recall": 0.9969,
+    "f1": 0.9965,
+    "roc_auc": 1.0,
+    "pr_auc": 0.9999,
+    "brier_score": 0.0086,
+    "confusion_matrix": {
+      "tn": 2120,
+      "fp": 5,
+      "fn": 4,
+      "tp": 1286
+    }
+  },
+  "all_model_comparison": {
+    "LogisticRegression": {
+      "review_threshold": 0.42,
+      "cv_oof": {
+        "threshold": 0.42,
+        "accuracy": 0.9271,
+        "precision": 0.8617,
+        "recall": 0.9612,
+        "f1": 0.9088,
+        "roc_auc": 0.9768,
+        "pr_auc": 0.9613,
+        "brier_score": 0.0538,
+        "confusion_matrix": {
+          "tn": 1926,
+          "fp": 199,
+          "fn": 50,
+          "tp": 1240
+        }
+      },
+      "test": {
+        "threshold": 0.42,
+        "accuracy": 0.9379,
+        "precision": 0.8994,
+        "recall": 0.9412,
+        "f1": 0.9198,
+        "roc_auc": 0.9768,
+        "pr_auc": 0.9654,
+        "brier_score": 0.0452,
+        "confusion_matrix": {
+          "tn": 497,
+          "fp": 34,
+          "fn": 19,
+          "tp": 304
+        }
+      }
+    },
+    "RandomForest": {
+      "review_threshold": 0.32,
+      "cv_oof": {
+        "threshold": 0.32,
+        "accuracy": 0.9974,
+        "precision": 0.9961,
+        "recall": 0.9969,
+        "f1": 0.9965,
+        "roc_auc": 1.0,
+        "pr_auc": 0.9999,
+        "brier_score": 0.0086,
+        "confusion_matrix": {
+          "tn": 2120,
+          "fp": 5,
+          "fn": 4,
+          "tp": 1286
+        }
+      },
+      "test": {
+        "threshold": 0.32,
+        "accuracy": 0.9988,
+        "precision": 0.9969,
+        "recall": 1.0,
+        "f1": 0.9985,
+        "roc_auc": 1.0,
+        "pr_auc": 1.0,
+        "brier_score": 0.0068,
+        "confusion_matrix": {
+          "tn": 530,
+          "fp": 1,
+          "fn": 0,
+          "tp": 323
+        }
+      }
+    },
+    "XGBoost": {
+      "review_threshold": 0.16,
+      "cv_oof": {
+        "threshold": 0.16,
+        "accuracy": 0.998,
+        "precision": 0.9961,
+        "recall": 0.9984,
+        "f1": 0.9973,
+        "roc_auc": 1.0,
+        "pr_auc": 0.9999,
+        "brier_score": 0.0022,
+        "confusion_matrix": {
+          "tn": 2120,
+          "fp": 5,
+          "fn": 2,
+          "tp": 1288
+        }
+      },
+      "test": {
+        "threshold": 0.16,
+        "accuracy": 0.9977,
+        "precision": 0.9938,
+        "recall": 1.0,
+        "f1": 0.9969,
+        "roc_auc": 1.0,
+        "pr_auc": 1.0,
+        "brier_score": 0.0014,
+        "confusion_matrix": {
+          "tn": 529,
+          "fp": 2,
+          "fn": 0,
+          "tp": 323
+        }
+      }
+    }
+  },
+  "created_at_utc": "2026-11-28T13:16:30.461296+00:00",
+  "dataset_source": "kaggle:architsharma01/loan-approval-prediction-dataset",
+  "data_nature": "Synthetic Indian high-ticket INR loan & asset-cover dataset",
+  "currency": "INR",
+  "loan_amount_range_inr": [
+    300000,
+    39500000
+  ],
+  "class_mapping": {
+    "0": "Approved / Eligible Profile",
+    "1": "High Risk / Declined Profile"
+  },
+  "limitations": "Predicts underwriting eligibility risk (Approved vs Rejected) on synthetic INR data spanning Rs 3 Lakhs to Rs 3.95 Crores, not post-disbursal repayment default."
+}

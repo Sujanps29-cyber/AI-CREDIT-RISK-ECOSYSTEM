@@ -1,0 +1,16 @@
+{
+  "model_version": "credit-risk-v1",
+  "model_type": "LogisticRegression",
+  "dataset": "German Credit dataset",
+  "training_rows_before_resampling": 800,
+  "training_rows_after_resampling": 1120,
+  "test_rows": 200,
+  "encoded_feature_count": 71,
+  "review_threshold": 0.21,
+  "class_mapping": {
+    "0": "Good",
+    "1": "Bad"
+  },
+  "created_at_utc": "2026-10-13T12:46:01.863980+00:00",
+  "note": "Prototype artifact. The review threshold is a decision-support rule, not an approved lending policy."
+}
