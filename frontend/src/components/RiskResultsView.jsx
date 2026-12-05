@@ -51,7 +51,7 @@ function calcEmi(principal, annualRate, months) {
   return (principal * r * f) / (f - 1)
 }
 
-export default function RiskResultsView({ result, onNewAssessment }) {
+export default function RiskResultsView({ result, onNewAssessment, onOpenShapStudio }) {
   const bad = Number(result?.bad_risk_probability ?? 0)
   const good = Number(result?.good_risk_probability ?? 0)
   const threshold = Number(result?.review_threshold ?? 0.21)
@@ -102,14 +102,34 @@ export default function RiskResultsView({ result, onNewAssessment }) {
           )}
         </div>
         <div className="result-btn-group">
+          {onOpenShapStudio && (
+            <button type="button" className="btn btn-primary" onClick={onOpenShapStudio}>
+              ⬡ Open Full SHAP Studio →
+            </button>
+          )}
           <button type="button" className="btn btn-secondary" onClick={handleExportJSON}>
             Export Audit JSON
           </button>
-          <button type="button" className="btn btn-primary" onClick={onNewAssessment}>
+          <button type="button" className="btn btn-secondary" onClick={onNewAssessment}>
             ＋ New Assessment
           </button>
         </div>
       </div>
+
+      {result.shap_narrative && (
+        <div className="surface-card shap-summary-callout">
+          <div className="shap-callout-body">
+            <span className="card-tag">CRYSTAL-CLEAR AI REASONING (SHAP)</span>
+            <strong>{result.shap_narrative.verdict_headline}</strong>
+            <p>{result.shap_narrative.executive_summary}</p>
+          </div>
+          {onOpenShapStudio && (
+            <button type="button" className="btn btn-primary btn-sm" onClick={onOpenShapStudio}>
+              Read Full Story &amp; All {result.all_contributions?.length || ''} Drivers →
+            </button>
+          )}
+        </div>
+      )}
 
       {derived?.out_of_training_range && (
         <div className="notice">

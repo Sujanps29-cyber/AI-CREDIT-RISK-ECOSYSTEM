@@ -16,6 +16,7 @@ import {
 } from './data/formConfigs'
 import { AuthView, LandingView } from './components/AuthLandingViews'
 import RiskResultsView from './components/RiskResultsView'
+import ShapExplainerView from './components/ShapExplainerView'
 import ArchitectureLabView from './components/ArchitectureLabView'
 
 const navigation = [
@@ -23,6 +24,7 @@ const navigation = [
   { id: 'assessment', icon: '＋', label: 'New Assessment', group: 'WORKSPACE', tag: 'INR' },
   { id: 'architecture', icon: '❖', label: '3D AI Lab & Metrics', group: 'INTELLIGENCE' },
   { id: 'results', icon: '✦', label: 'Risk & SHAP Insights', group: 'INTELLIGENCE' },
+  { id: 'shap', icon: '⬡', label: 'SHAP Explainer Studio', group: 'INTELLIGENCE', tag: 'XAI' },
   { id: 'history', icon: '◷', label: 'Assessment Ledger', group: 'INTELLIGENCE' },
 ]
 
@@ -689,9 +691,19 @@ function App() {
                 <RiskResultsView
                   result={result}
                   onNewAssessment={() => navigate('assessment')}
+                  onOpenShapStudio={() => navigate('shap')}
                 />
               )}
             </section>
+          )}
+
+          {page === 'shap' && (
+            <ShapExplainerView
+              result={result}
+              history={history}
+              onSelectAssessment={item => setResult(item.fullResult)}
+              onRunAssessment={() => navigate('assessment')}
+            />
           )}
 
           {page === 'architecture' && (

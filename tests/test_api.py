@@ -25,6 +25,13 @@ def test_health_and_metadata():
     assert "retail" in info.json()
     assert "high_ticket" in info.json()
 
+    global_shap = client.get("/shap/global-summary")
+    assert global_shap.status_code == 200
+    engines = global_shap.json()["engines"]
+    assert {"retail", "high_ticket", "legacy"}.issubset(engines.keys())
+    assert len(engines["retail"]["features"]) >= 10
+    assert len(engines["high_ticket"]["features"]) >= 8
+
 
 def test_legacy_german_explain_preserved():
     payload = {
@@ -84,6 +91,10 @@ def test_indian_retail_small_loan_explain():
     assert data["currency"] == "INR"
     assert abs(data["reconciliation_error"]) < 1e-4
     assert data["derived_metrics"]["out_of_training_range"] is False
+    assert len(data["all_contributions"]) > 10
+    assert "plain_reason" in data["all_contributions"][0]
+    assert "input_value" in data["all_contributions"][0]
+    assert "executive_summary" in data["shap_narrative"]
 
 
 def test_indian_high_ticket_crore_loan_explain():

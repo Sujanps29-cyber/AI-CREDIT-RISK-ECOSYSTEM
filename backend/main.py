@@ -37,6 +37,10 @@ from backend.schemas import (  # noqa: E402
     UserLoginInput,
     UserRegisterInput,
 )
+from backend.shap_narrator import (  # noqa: E402
+    compute_global_importance_list,
+    enrich_shap_explanation,
+)
 
 init_auth_db()
 
@@ -255,6 +259,91 @@ def indian_model_info():
         )
     with comp_path.open("r", encoding="utf-8") as file:
         return json.load(file)
+
+
+LEGACY_FEATURE_LABELS = {
+    "checking_account_status": "Checking Account Status",
+    "duration_in_month": "Loan Duration (Months)",
+    "credit_history": "Credit History Track Record",
+    "purpose": "Loan Purpose",
+    "credit_amount": "Credit Amount (DM)",
+    "savings_account_bonds": "Savings / Bonds Liquidity",
+    "employment": "Employment Tenure",
+    "installment": "Installment Rate Tier",
+    "status_n_sex": "Applicant Personal Status",
+    "other_debtors_guarantors": "Guarantors / Co-Debtors",
+    "residence": "Residence Duration (Years)",
+    "property": "Property Collateral Tier",
+    "age_in_years": "Applicant Age (Years)",
+    "other_installment_plans": "Other Installment Commitments",
+    "housing": "Housing Ownership Status",
+    "existing_credits_no": "Existing Bank Credits",
+    "job": "Occupation Classification",
+    "liability_responsibles": "Financial Dependents",
+    "telephone": "Registered Telephone",
+    "foreign_worker": "Residency Status",
+    "Age_Group": "Age Cohort Bracket",
+    "Loan_Size": "Loan Size Tier",
+    "Credit_Burden_Score": "Composite Credit Burden Score",
+    "Employment_Stability_Score": "Employment Stability Score",
+}
+
+
+@app.get("/shap/global-summary")
+def shap_global_summary():
+    """Return global feature weight & importance rankings across loaded engines."""
+    engines_out: dict[str, dict] = {}
+
+    retail = indian_engines.get("retail")
+    if retail:
+        rb = retail["bundle"]
+        r_num = rb["numerical_features"]
+        r_cat = rb["categorical_features"]
+        engines_out["retail"] = {
+            "model_version": rb["model_version"],
+            "selected_model": rb["model_name"],
+            "scale": "log_odds",
+            "features": compute_global_importance_list(
+                estimator=rb["model"],
+                model_name=rb["model_name"],
+                transformed_feature_names=rb["feature_names"],
+                group_mapper=lambda name: _map_indian_feature(name, r_num, r_cat),
+                label_map=INDIAN_FEATURE_LABELS,
+            ),
+        }
+
+    crore = indian_engines.get("high_ticket")
+    if crore:
+        cb = crore["bundle"]
+        c_num = cb["numerical_features"]
+        c_cat = cb["categorical_features"]
+        engines_out["high_ticket"] = {
+            "model_version": cb["model_version"],
+            "selected_model": cb["model_name"],
+            "scale": "probability",
+            "features": compute_global_importance_list(
+                estimator=cb["model"],
+                model_name=cb["model_name"],
+                transformed_feature_names=cb["feature_names"],
+                group_mapper=lambda name: _map_indian_feature(name, c_num, c_cat),
+                label_map=INDIAN_FEATURE_LABELS,
+            ),
+        }
+
+    engines_out["legacy"] = {
+        "model_version": MODEL_VERSION,
+        "selected_model": "LogisticRegression",
+        "scale": "log_odds",
+        "features": compute_global_importance_list(
+            estimator=model,
+            model_name="LogisticRegression",
+            transformed_feature_names=FEATURE_NAMES,
+            group_mapper=get_original_feature_name,
+            label_map=LEGACY_FEATURE_LABELS,
+        ),
+    }
+
+    return {"engines": engines_out}
 
 
 # ============================================================
@@ -489,21 +578,19 @@ def explain(
             reverse=True,
         )
 
-        top_contributions = []
-
-        for feature, contribution in ranked_contributions[:10]:
-            if contribution > 0:
-                direction = "increases_bad_risk_score"
-            elif contribution < 0:
-                direction = "decreases_bad_risk_score"
-            else:
-                direction = "no_effect"
-
-            top_contributions.append({
-                "feature": feature,
-                "contribution": round(contribution, 6),
-                "direction": direction,
-            })
+        feature_values = applicant_df.iloc[0].to_dict()
+        enriched = enrich_shap_explanation(
+            ranked_contributions=ranked_contributions,
+            label_map=LEGACY_FEATURE_LABELS,
+            feature_values=feature_values,
+            base_value=base_value,
+            decision_score=decision_score,
+            bad_prob=float(prediction["bad_risk_probability"]),
+            threshold=REVIEW_THRESHOLD,
+            flagged=bool(prediction["flagged_for_review"]),
+            scale="log_odds",
+            model_name="LogisticRegression (v1)",
+        )
 
         result_payload = {
             **prediction,
@@ -514,7 +601,7 @@ def explain(
             "reconciliation_error": round(
                 reconciliation_error, 8
             ),
-            "top_contributions": top_contributions,
+            **enriched,
             "explanation_note": (
                 "Positive contributions increase the model's bad-risk "
                 "score; negative contributions decrease it. Contributions "
@@ -726,20 +813,20 @@ def _run_indian_engine(engine_key: str, payload: dict, include_shap: bool) -> di
         orig = _map_indian_feature(t_name, num_cols, cat_cols)
         grouped[orig] = grouped.get(orig, 0.0) + float(c_val)
 
-    ranked = sorted(grouped.items(), key=lambda x: abs(x[1]), reverse=True)[:10]
-    top_contributions = [
-        {
-            "feature": INDIAN_FEATURE_LABELS.get(feat, feat),
-            "raw_feature": feat,
-            "contribution": round(val, 6),
-            "direction": (
-                "increases_bad_risk_score"
-                if val > 0
-                else ("decreases_bad_risk_score" if val < 0 else "no_effect")
-            ),
-        }
-        for feat, val in ranked
-    ]
+    ranked = sorted(grouped.items(), key=lambda x: abs(x[1]), reverse=True)
+    merged_values = {**payload, **row_eng.to_dict()}
+    enriched = enrich_shap_explanation(
+        ranked_contributions=ranked,
+        label_map=INDIAN_FEATURE_LABELS,
+        feature_values=merged_values,
+        base_value=base_val,
+        decision_score=decision_score,
+        bad_prob=bad_prob,
+        threshold=threshold,
+        flagged=flagged,
+        scale=scale,
+        model_name=model_name,
+    )
 
     response.update(
         {
@@ -748,7 +835,7 @@ def _run_indian_engine(engine_key: str, payload: dict, include_shap: bool) -> di
             "decision_score": round(decision_score, 6),
             "shap_contribution_sum": round(contrib_sum, 6),
             "reconciliation_error": round(recon_error, 8),
-            "top_contributions": top_contributions,
+            **enriched,
             "explanation_note": (
                 f"SHAP contributions are reported on the {scale.replace('_', ' ')} scale. "
                 "Positive values increase predicted risk; negative values reduce it. "
