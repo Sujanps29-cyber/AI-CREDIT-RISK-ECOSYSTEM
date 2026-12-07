@@ -15,6 +15,7 @@ import {
   formatIndianCompact,
 } from './data/formConfigs'
 import { AuthView, LandingView } from './components/AuthLandingViews'
+import WorkspaceBackdrop from './components/WorkspaceBackdrop'
 import RiskResultsView from './components/RiskResultsView'
 import ShapExplainerView from './components/ShapExplainerView'
 import ArchitectureLabView from './components/ArchitectureLabView'
@@ -396,7 +397,8 @@ function App() {
     .toUpperCase()
 
   return (
-    <div className="sidebar-shell">
+    <div className="sidebar-shell kw-root-shell">
+      <WorkspaceBackdrop />
       <aside className="sidebar">
         <button className="brand" onClick={() => navigate('dashboard')}>
           <span className="brand-symbol">C</span>

@@ -1,33 +1,39 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { API_BASE } from '../data/formConfigs'
+import ParticleFieldBackdrop from './ParticleFieldBackdrop'
+import AuthCurrencyBackdrop from './AuthCurrencyBackdrop'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-export function LandingView({ onGoAuth, indianInfo, serviceOnline }) {
+export function LandingView({ onGoAuth, indianInfo, serviceOnline, mongoConnected }) {
   const retailAuc = indianInfo?.retail?.test_metrics?.roc_auc
   const highTicketAuc = indianInfo?.high_ticket?.test_metrics?.roc_auc
 
   return (
-    <div className="landing-shell">
+    <div className="landing-shell kalki-landing">
+      <ParticleFieldBackdrop intensity={0.96} />
+
       <header className="landing-nav">
         <div className="brand">
           <span className="brand-symbol">C</span>
           <span className="brand-wordmark">
             CrEdEnCe
-            <small>CREDIT INTELLIGENCE</small>
+            <small>CREDIT INTELLIGENCE · INR</small>
           </span>
         </div>
 
         <div className="landing-nav-actions">
           <span className="service-status">
-            <i className={serviceOnline ? 'on' : 'off'} />
-            <span>{serviceOnline ? 'ML API ONLINE' : 'ML API STANDBY'}</span>
+            <i className={serviceOnline && mongoConnected ? 'on' : 'off'} />
+            <span>
+              {mongoConnected ? 'MONGODB & ML LIVE' : serviceOnline ? 'ML API ONLINE' : 'API STANDBY'}
+            </span>
           </span>
-          <button type="button" className="btn btn-secondary" onClick={() => onGoAuth('login')}>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={() => onGoAuth('login')}>
             Sign In
           </button>
-          <button type="button" className="btn btn-primary" onClick={() => onGoAuth('register')}>
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => onGoAuth('register')}>
             Create Account
           </button>
         </div>
@@ -35,88 +41,144 @@ export function LandingView({ onGoAuth, indianInfo, serviceOnline }) {
 
       <main className="landing-main">
         <motion.section
-          className="landing-hero"
-          initial={{ opacity: 0, y: 10 }}
+          className="landing-hero editorial-hero"
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.28 }}
+          transition={{ duration: 0.35 }}
         >
-          <div className="hero-eyebrow">INDIAN CREDIT RISK &amp; EXPLAINABILITY PLATFORM</div>
-          <h1>
-            Institutional Credit Risk Intelligence from{' '}
-            <span className="inr-highlight">₹25,000</span> to{' '}
-            <span className="inr-highlight">₹3.95+ Crores</span>.
-          </h1>
-          <p>
-            CrEdEnCe is a decision-support platform engineered for Indian lending workflows—combining
-            CIBIL credit scores, FOIR and Loan-to-Income ratios, collateral coverage, interactive
-            3D pipeline topology, and mathematically audited SHAP explanations.
-          </p>
+          <div className="editorial-hero-copy">
+            <div className="eyebrow-pill">
+              <span className="eyebrow-pulse" aria-hidden="true" />
+              <span>EVIDENCE-FIRST AI CREDIT RISK &amp; EXPLAINABILITY PRACTICE</span>
+            </div>
 
-          <div className="landing-cta-row">
-            <button type="button" className="btn btn-primary btn-lg" onClick={() => onGoAuth('login')}>
-              Sign In to Workspace
-            </button>
-            <button type="button" className="btn btn-secondary btn-lg" onClick={() => onGoAuth('register')}>
-              Register New Account
-            </button>
+            <h1>
+              Every credit decision,
+              <br />
+              explained
+              <br />
+              <em>against published proof.</em>
+            </h1>
+
+            <p className="hero-lead">
+              CrEdEnCe pairs calibrated Indian retail and crore-scale underwriting engines with
+              exact zero-drift SHAP attribution, live banking ratios, interactive 3D architecture,
+              and persistent MongoDB audit trails—so serious risk stops cleanly for human judgment.
+            </p>
+
+            <div className="landing-cta-row">
+              <button type="button" className="btn btn-primary btn-lg" onClick={() => onGoAuth('login')}>
+                Open Analyst Desk →
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary btn-lg"
+                onClick={() => onGoAuth('register')}
+              >
+                Register Account
+              </button>
+            </div>
+
+            <div className="hero-pillars">
+              <div>
+                <strong>Exact SHAP proof</strong>
+                <span>0.000000 reconciliation drift</span>
+              </div>
+              <div>
+                <strong>Dual INR coverage</strong>
+                <span>₹25,000 to ₹3.95+ Crores</span>
+              </div>
+              <div>
+                <strong>Human authority</strong>
+                <span>Review gates, never blind auto-denials</span>
+              </div>
+            </div>
           </div>
 
-          <div className="landing-metrics-strip">
-            <div>
-              <strong className="inr-highlight">₹25K – ₹3.95Cr+</strong>
-              <span>Dual INR Loan Coverage</span>
-            </div>
-            <div>
-              <strong>
-                {retailAuc ? `${(retailAuc * 100).toFixed(2)}%` : '86.79%'} /{' '}
-                {highTicketAuc ? `${(highTicketAuc * 100).toFixed(2)}%` : '100.00%'}
-              </strong>
-              <span>Verified Test ROC-AUC</span>
-            </div>
-            <div>
-              <strong>0.000000</strong>
-              <span>SHAP Reconciliation Error</span>
-            </div>
-            <div>
-              <strong>8+ Products</strong>
-              <span>Personal, Home, Edu, Vehicle, MSME</span>
-            </div>
-          </div>
+          {/* Open right stage intentionally lets Kalki's 36,000-particle sculpture breathe cleanly */}
+          <div className="editorial-hero-stage" aria-hidden="true" />
         </motion.section>
+
+        <section className="landing-metrics-strip">
+          <div>
+            <strong>₹25K – ₹3.95Cr+</strong>
+            <span>Dual calibrated INR coverage</span>
+          </div>
+          <div>
+            <strong>
+              {retailAuc ? `${(retailAuc * 100).toFixed(2)}%` : '86.79%'} /{' '}
+              {highTicketAuc ? `${(highTicketAuc * 100).toFixed(2)}%` : '100.00%'}
+            </strong>
+            <span>Untouched holdout Test ROC-AUC</span>
+          </div>
+          <div>
+            <strong className="mono-val">0.000000</strong>
+            <span>Exact SHAP additivity discrepancy</span>
+          </div>
+          <div>
+            <strong>{mongoConnected ? 'MongoDB Live' : 'API Ready'}</strong>
+            <span>credence_ai assessments &amp; audit logs</span>
+          </div>
+        </section>
 
         <section className="landing-features">
           <article className="feature-card">
-            <span className="card-tag">ENGINE 01 · RETAIL DEFAULT</span>
-            <h3>Multi-Purpose Indian Loans</h3>
+            <span className="card-tag">01 · RETAIL DEFAULT</span>
+            <h3>Multi-Purpose Indian Credit</h3>
             <p>
-              Evaluates Personal, Education, Vehicle, Business Expansion, Home Renovation, Medical,
-              Wedding, and Debt Consolidation loans on 25,000 CIBIL-calibrated records.
+              Evaluates Personal, Education, Vehicle, Business Expansion, Home Renovation, Medical &amp;
+              Wedding loans trained on 25,000 CIBIL-calibrated records.
             </p>
           </article>
           <article className="feature-card">
-            <span className="card-tag">ENGINE 02 · CRORE ASSETS</span>
-            <h3>High-Ticket Collateral Scoring</h3>
+            <span className="card-tag gold-tag">02 · CRORE ASSETS</span>
+            <h3>High-Ticket Collateral Engine</h3>
             <p>
-              Scores applications from ₹3 Lakhs to ₹3.95 Crores against annual income, CIBIL score,
-              and residential, commercial, luxury, and bank assets.
+              Scores ₹3 Lakhs to ₹3.95+ Crore facilities against annual income, CIBIL standing,
+              and residential, commercial, luxury &amp; liquid bank assets.
             </p>
           </article>
           <article className="feature-card">
-            <span className="card-tag">EXPLAINABLE AI · SHAP</span>
-            <h3>Auditable Feature Attribution</h3>
+            <span className="card-tag emerald-tag">03 · SHAP STUDIO</span>
+            <h3>Full Plain-English XAI</h3>
             <p>
-              Returns exact SHAP log-odds or probability drivers, mathematical reconciliation
-              audits, and human-in-the-loop manual review thresholds.
+              Reveals every single feature’s contribution, baseline-to-score bridge, tug-of-war
+              force balance, and global model feature DNA without truncation.
             </p>
           </article>
           <article className="feature-card">
-            <span className="card-tag">INTERACTIVE 3D LAB</span>
-            <h3>High-Definition 3D Pipeline</h3>
+            <span className="card-tag">04 · 3D PIPELINE LAB</span>
+            <h3>Interactive WebGL Architecture</h3>
             <p>
-              Inspect input signals, preprocessing scaling, Logistic Regression vs. 300-tree Random
-              Forest architectures, and cross-validated model metrics.
+              Inspect input signal vectors, RobustScaler preprocessing, Logistic Regression vs.
+              300-tree ensembles, and 5-fold cross-validated metrics.
             </p>
           </article>
+        </section>
+
+        <section className="kalki-safeguard-section">
+          <div className="kalki-safeguard-copy">
+            <span className="eyebrow">BUILT-IN SAFEGUARDS · HUMAN AUTHORITY</span>
+            <h2>
+              Unexplained risk never passes.
+              <br />
+              Elevated scores pause for an Analyst.
+            </h2>
+            <p>
+              Every prediction is decomposed additively into verifiable SHAP weights and stored with
+              a full MongoDB audit log. Model scores support disciplined human review rather than
+              opaque automatic rejections.
+            </p>
+          </div>
+          <div className="kalki-orbit-spacer" aria-hidden="true" />
+        </section>
+
+        <section className="kalki-closing-section">
+          <span className="eyebrow">CREDENCE · UNDERWRITING INTELLIGENCE</span>
+          <h2>Ready for transparent INR credit scoring.</h2>
+          <button type="button" className="btn btn-primary btn-lg" onClick={() => onGoAuth('login')}>
+            Enter Analyst Desk →
+          </button>
         </section>
       </main>
 
@@ -204,7 +266,6 @@ export function AuthView({ initialMode = 'login', onBackLanding, onAuthenticated
           throw new Error(detail || 'Unable to create account.')
         }
 
-        // Redirect cleanly to Sign In page with clear success message
         setMode('login')
         setEmail(cleanedEmail)
         setPassword('')
@@ -250,15 +311,17 @@ export function AuthView({ initialMode = 'login', onBackLanding, onAuthenticated
 
   return (
     <div className="auth-shell">
+      <AuthCurrencyBackdrop />
+
       <header className="auth-topbar">
         <button type="button" className="brand" onClick={onBackLanding}>
           <span className="brand-symbol">C</span>
           <span className="brand-wordmark">
             CrEdEnCe
-            <small>CREDIT INTELLIGENCE</small>
+            <small>CREDIT INTELLIGENCE · INR</small>
           </span>
         </button>
-        <button type="button" className="btn btn-secondary" onClick={onBackLanding}>
+        <button type="button" className="btn btn-secondary btn-sm" onClick={onBackLanding}>
           ← Back to Overview
         </button>
       </header>
@@ -295,8 +358,8 @@ export function AuthView({ initialMode = 'login', onBackLanding, onAuthenticated
             <h2>{mode === 'login' ? 'Sign in to CrEdEnCe' : 'Create analyst account'}</h2>
             <p>
               {mode === 'login'
-                ? 'Authenticate to access Indian credit-risk scoring, SHAP insights, and the 3D lab.'
-                : 'Register your credentials to create a persistent CrEdEnCe analyst profile.'}
+                ? 'Authenticate to access INR risk scoring, SHAP Explainer Studio, and the 3D lab.'
+                : 'Register your institutional credentials to create a persistent MongoDB workspace.'}
             </p>
           </div>
 
@@ -418,8 +481,8 @@ export function AuthView({ initialMode = 'login', onBackLanding, onAuthenticated
                   ? 'Authenticating…'
                   : 'Creating account…'
                 : mode === 'login'
-                  ? 'Sign In'
-                  : 'Create Account'}
+                  ? 'Sign In →'
+                  : 'Create Account →'}
             </button>
           </form>
 

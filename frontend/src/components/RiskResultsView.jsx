@@ -22,7 +22,7 @@ function ProbabilityArc({ value, threshold, flagged }) {
         <path
           d="M 21 104 A 84 84 0 0 1 189 104"
           fill="none"
-          stroke={flagged ? '#d4a853' : '#38bdf8'}
+          stroke={flagged ? '#d97706' : '#10b981'}
           strokeWidth="12"
           strokeLinecap="round"
           strokeDasharray={circumference}

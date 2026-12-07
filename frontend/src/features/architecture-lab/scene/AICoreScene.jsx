@@ -394,11 +394,11 @@ const AICoreScene = forwardRef(function AICoreScene(
         }}
         camera={{ position: [0, 1.3, 8.6], fov: 40 }}
       >
-        <color attach="background" args={['#050505']} />
-        <ambientLight intensity={0.45} />
-        <directionalLight position={[6, 8, 6]} intensity={2.2} castShadow color="#ffffff" />
-        <directionalLight position={[-6, 3, -4]} intensity={1.1} color="#38bdf8" />
-        <pointLight position={[2, -3, 4]} intensity={0.9} color="#d4a853" />
+        <color attach="background" args={['#070709']} />
+        <ambientLight intensity={0.48} />
+        <directionalLight position={[6, 8, 6]} intensity={2.2} castShadow color="#f5f5f7" />
+        <directionalLight position={[-6, 3, -4]} intensity={1.0} color="#10b981" />
+        <pointLight position={[2, -3, 4]} intensity={0.95} color="#d4a853" />
         <PipelineGraph
           engineMode={engineMode}
           selectedStage={selectedStage}
